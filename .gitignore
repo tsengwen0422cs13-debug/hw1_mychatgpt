@@ -1,3 +1,7 @@
 .env
 __pycache__/
 *.pyc
+
+memory_store.json
+uploads/
+.DS_Store

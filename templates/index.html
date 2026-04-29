@@ -3,121 +3,401 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的專屬 ChatGPT</title>
+    <title>我的專屬 ChatGPT v2</title>
+
     <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
-        .controls { background: #f0f0f0; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-        .control-group { margin-bottom: 10px; }
-        #chat-box { height: 400px; border: 1px solid #ccc; padding: 10px; overflow-y: auto; margin-bottom: 20px; border-radius: 8px; }
-        .message { margin-bottom: 15px; line-height: 1.5; }
-        .user-msg { color: #0056b3; font-weight: bold; }
-        .ai-msg { color: #333; }
-        .input-area { display: flex; gap: 10px; }
-        #user-input { flex-grow: 1; padding: 10px; border-radius: 4px; border: 1px solid #ccc; }
-        button { padding: 10px 20px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 4px; }
+        body {
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f7f8fa;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .control-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select,
+        input[type="text"],
+        input[type="file"] {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        #system-prompt {
+            width: 80%;
+        }
+
+        #chat-box {
+            height: 460px;
+            background: white;
+            border: 1px solid #ddd;
+            padding: 14px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .message {
+            margin-bottom: 16px;
+            line-height: 1.6;
+            white-space: normal;
+        }
+
+        .user-msg {
+            color: #0056b3;
+            font-weight: bold;
+        }
+
+        .ai-msg {
+            color: #222;
+            background: #f4f6f8;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .tool-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        #user-input {
+            flex-grow: 1;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #aaa;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 18px;
+            cursor: pointer;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: #4b70e2;
+        }
+
+        .danger-btn {
+            background: #dc3545;
+        }
+
+        .gray-btn {
+            background: #666;
+        }
+
+        .feature-box {
+            background: #eef4ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        #image-preview {
+            margin-top: 10px;
+            max-width: 220px;
+            max-height: 160px;
+            display: none;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .small-note {
+            font-size: 13px;
+            color: #666;
+            margin-top: 6px;
+        }
     </style>
 </head>
+
 <body>
 
-    <h2>我的專屬 ChatGPT (作業一)</h2>
+    <h2>我的專屬 ChatGPT v2</h2>
+    <div class="subtitle">
+        支援 Long-term Memory、Multimodal、Auto Routing、Tool Use、Streaming
+    </div>
 
     <div class="controls">
         <div class="control-group">
-            <label>選擇模型:</label>
+            <label>選擇模型：</label>
             <select id="model-select">
+                <option value="auto">Auto Routing 自動選模型</option>
                 <option value="gpt-4o-mini">GPT-4o Mini</option>
                 <option value="gpt-4o">GPT-4o</option>
             </select>
         </div>
+
         <div class="control-group">
-            <label>System Prompt:</label>
-            <input type="text" id="system-prompt" style="width: 80%;" value="你是一個熱心且專業的AI助手。">
+            <label>System Prompt：</label>
+            <input
+                type="text"
+                id="system-prompt"
+                value="你是一個熱心且專業的AI助手。"
+            >
         </div>
+
         <div class="control-group">
-            <label>Temperature (0~2): <span id="temp-val">0.7</span></label>
-            <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.7" oninput="document.getElementById('temp-val').innerText=this.value">
-            
-            <label style="margin-left: 20px;">Top P (0~1): <span id="topp-val">1.0</span></label>
-            <input type="range" id="top-p" min="0" max="1" step="0.1" value="1.0" oninput="document.getElementById('topp-val').innerText=this.value">
+            <label>Temperature (0~2)：<span id="temp-val">0.7</span></label>
+            <input
+                type="range"
+                id="temperature"
+                min="0"
+                max="2"
+                step="0.1"
+                value="0.7"
+                oninput="document.getElementById('temp-val').innerText=this.value"
+            >
+
+            <label style="margin-left: 20px;">Top P (0~1)：<span id="topp-val">1.0</span></label>
+            <input
+                type="range"
+                id="top-p"
+                min="0"
+                max="1"
+                step="0.1"
+                value="1.0"
+                oninput="document.getElementById('topp-val').innerText=this.value"
+            >
         </div>
-        <button onclick="clearHistory()">清除對話記憶</button>
+
+        <div class="control-group">
+            <label>圖片上傳 Multimodal：</label>
+            <input type="file" id="image-input" accept="image/*" onchange="handleImageUpload(event)">
+            <div class="small-note">
+                可以上傳圖片後問：「請幫我解釋這張圖」
+            </div>
+            <img id="image-preview" alt="image preview">
+        </div>
+
+        <div class="tool-row">
+            <button class="gray-btn" onclick="clearHistory()">清除短期對話</button>
+            <button class="secondary-btn" onclick="quickInput('我的記憶')">查看長期記憶</button>
+            <button class="danger-btn" onclick="quickInput('清除記憶')">清除長期記憶</button>
+            <button class="secondary-btn" onclick="quickInput('現在時間')">時間工具</button>
+            <button class="secondary-btn" onclick="quickInput('calc: 123 * 456')">計算工具</button>
+        </div>
+
+        <div class="feature-box">
+            <b>Demo 指令：</b><br>
+            長期記憶：輸入「記住：我的名字叫 Justin」<br>
+            查看記憶：輸入「我的記憶」<br>
+            工具使用：輸入「calc: 123 * 456」或「現在時間」<br>
+            多模態：上傳圖片後輸入「請分析這張圖片」<br>
+            自動路由：模型選擇 Auto Routing，系統會自動選模型
+        </div>
     </div>
 
     <div id="chat-box"></div>
 
     <div class="input-area">
-        <input type="text" id="user-input" placeholder="請輸入訊息..." onkeypress="if(event.key === 'Enter') sendMessage()">
+        <input
+            type="text"
+            id="user-input"
+            placeholder="請輸入訊息..."
+            onkeypress="if(event.key === 'Enter') sendMessage()"
+        >
         <button onclick="sendMessage()" id="send-btn">發送</button>
     </div>
 
     <script>
-        // 對話歷史陣列 (滿足功能 5: 短期記憶)
+        // 短期對話記憶：存在瀏覽器的 JavaScript 陣列裡
         let conversationHistory = [];
+
+        // 圖片資料
+        let selectedImageBase64 = "";
+        let selectedImageMime = "";
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.innerText = text;
+            return div.innerHTML;
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+
+            if (!file) {
+                selectedImageBase64 = "";
+                selectedImageMime = "";
+                document.getElementById("image-preview").style.display = "none";
+                return;
+            }
+
+            selectedImageMime = file.type;
+
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+
+                // data:image/png;base64,xxxxxx
+                selectedImageBase64 = dataUrl.split(",")[1];
+
+                const preview = document.getElementById("image-preview");
+                preview.src = dataUrl;
+                preview.style.display = "block";
+            };
+
+            reader.readAsDataURL(file);
+        }
 
         async function sendMessage() {
             const inputField = document.getElementById("user-input");
-            const userText = inputField.value.trim();
-            if (!userText) return;
+            let userText = inputField.value.trim();
+
+            // 如果有圖片但沒輸入文字，就自動補一句
+            if (!userText && selectedImageBase64) {
+                userText = "請分析這張圖片。";
+            }
+
+            if (!userText) {
+                return;
+            }
 
             const chatBox = document.getElementById("chat-box");
+
             const model = document.getElementById("model-select").value;
             const systemPrompt = document.getElementById("system-prompt").value;
             const temperature = document.getElementById("temperature").value;
             const topP = document.getElementById("top-p").value;
 
-            // 如果是全新對話，把 System Prompt 放在對話最前面
+            // 如果是全新對話，把 System Prompt 放在最前面
             if (conversationHistory.length === 0) {
-                conversationHistory.push({ role: "system", content: systemPrompt });
+                conversationHistory.push({
+                    role: "system",
+                    content: systemPrompt
+                });
             } else {
-                // 如果中途改了 System Prompt，更新第一筆紀錄
                 conversationHistory[0].content = systemPrompt;
             }
 
-            // 1. 顯示使用者訊息並加入記憶
-            chatBox.innerHTML += `<div class="message user-msg">你: ${userText}</div>`;
-            conversationHistory.push({ role: "user", content: userText });
+            // 顯示使用者訊息
+            let displayUserText = escapeHtml(userText);
+
+            if (selectedImageBase64) {
+                displayUserText += "<br><span style='color:#666;'>[已附上一張圖片]</span>";
+            }
+
+            chatBox.innerHTML += `
+                <div class="message user-msg">
+                    你：${displayUserText}
+                </div>
+            `;
+
+            // 加入短期記憶
+            conversationHistory.push({
+                role: "user",
+                content: userText
+            });
+
             inputField.value = "";
             chatBox.scrollTop = chatBox.scrollHeight;
 
-            // 2. 準備 AI 的回應區塊
+            // 建立 AI 回覆區
             const aiMsgDiv = document.createElement("div");
             aiMsgDiv.className = "message ai-msg";
-            aiMsgDiv.innerHTML = "AI: ";
+            aiMsgDiv.innerHTML = "AI：";
             chatBox.appendChild(aiMsgDiv);
 
             document.getElementById("send-btn").disabled = true;
 
+            // 先把圖片資料存到這次 request
+            const imageBase64ForThisRequest = selectedImageBase64;
+            const imageMimeForThisRequest = selectedImageMime || "image/png";
+
+            // 送出後清空圖片
+            selectedImageBase64 = "";
+            selectedImageMime = "";
+            document.getElementById("image-input").value = "";
+            document.getElementById("image-preview").style.display = "none";
+
             try {
-                // 3. 發送請求到後端
-                const response = await fetch('/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
                     body: JSON.stringify({
                         model: model,
                         temperature: temperature,
                         top_p: topP,
-                        messages: conversationHistory
+                        messages: conversationHistory,
+                        image_base64: imageBase64ForThisRequest,
+                        image_mime: imageMimeForThisRequest
                     })
                 });
 
-                // 4. 處理 Streaming 串流回覆 (滿足功能 4: Streaming)
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder("utf-8");
+
                 let aiFullResponse = "";
 
                 while (true) {
                     const { done, value } = await reader.read();
-                    if (done) break;
-                    
+
+                    if (done) {
+                        break;
+                    }
+
                     const chunkText = decoder.decode(value, { stream: true });
                     aiFullResponse += chunkText;
-                    // 逐字將內容寫入畫面中 (取代換行符號為 <br>)
-                    aiMsgDiv.innerHTML = "AI: " + aiFullResponse.replace(/\n/g, "<br>");
+
+                    aiMsgDiv.innerHTML = "AI：" + escapeHtml(aiFullResponse).replace(/\n/g, "<br>");
                     chatBox.scrollTop = chatBox.scrollHeight;
                 }
 
-                // 5. 將 AI 的完整回覆存入記憶陣列中
-                conversationHistory.push({ role: "assistant", content: aiFullResponse });
+                // 把 AI 回覆加入短期記憶
+                conversationHistory.push({
+                    role: "assistant",
+                    content: aiFullResponse
+                });
 
             } catch (error) {
                 aiMsgDiv.innerHTML += `<span style="color:red;">[連線錯誤]</span>`;
@@ -130,6 +410,12 @@
             conversationHistory = [];
             document.getElementById("chat-box").innerHTML = "";
         }
+
+        function quickInput(text) {
+            document.getElementById("user-input").value = text;
+            sendMessage();
+        }
     </script>
+
 </body>
 </html>
